@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    p:first-child{
+            color:red;
+            font-size:35px;
+        }
+    #p1::first-letter{
+        color:red;
+        font-size:35px;
+        font-weight:bold;
+    }
+    #p2::before {
+content:"Note:";
+color:red;font-weight: bold;}
+#p3::after {
+    content:"✅";color:green;
+}
+   input::placeholder{
+color:yellowgreen;
+font-style:italic;
+   }
+  #p4::selection{
+    background-color: brown;
+    color:chartreuse
+  } 
+</style>
+<body>
+    <p>welcome to boyzzzz hostelll</p>  
+    <p id="p1">on 28 nov there is LAC exam</p>
+    <p id="p2">Submit your asssignment on time</p>
+    <p id="p3">Task compeleted</p>
+    <input type="text" placeholder="Enter your email">
+    <p id="p4">Select this text using your mouse</p>
+</body>
+</html>
