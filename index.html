@@ -52,23 +52,18 @@
     }
 
     .field-input {
-      width: 100%; padding: 9px 10px; font-size: 13px;
+      width: 100%; padding: 10px; font-size: 14px;
       border: 1px solid #dddddd; border-radius: 4px; color: #333333; outline: none;
     }
     .field-input::placeholder { color: #999999; }
     .field-input:focus { border-color: #d90416; }
 
     .login-btn {
-      display: block; width: 135px; margin: 26px auto 8px auto; padding: 9px 0;
+      display: block; width: 150px; margin: 24px auto 6px auto; padding: 10px 0;
       background-color: #d90416; color: #ffffff; border: none; border-radius: 4px;
-      font-size: 14px; cursor: pointer;
+      font-size: 14px; font-weight: bold; cursor: pointer;
     }
     .login-btn:hover { background-color: #b80312; }
-
-    .forgot-link {
-      display: block; text-align: center; font-size: 12px;
-      color: #d90416; text-decoration: underline; cursor: pointer;
-    }
 
     .err-msg {
       color: #d90416; font-size: 12px; text-align: center;
@@ -120,33 +115,31 @@
 </head>
 <body>
 
+  <!-- 1. ROLL NO / ENROLLMENT ID SCREEN -->
   <div id="loginScreen" class="login-box">
     <div class="logo-row">
       <div class="logo-text">
         <div class="logo-main">STUDENT</div>
-        <div class="logo-sub">UNIVERSITY</div>
+        <div class="logo-sub">PORTAL</div>
       </div>
-      <div class="logo-square">SU</div>
+      <div class="logo-square">SP</div>
     </div>
 
     <div class="title-text">Log into your account</div>
 
-    <label class="field-label">Email or Enrollment Id</label>
-    <input id="loginId" class="field-input" type="text" placeholder="Email or EnrollmentId(RollNo / EmployeeId)">
-
-    <label class="field-label">Password</label>
-    <input id="loginPass" class="field-input" type="password" placeholder="Enter Password">
+    <label class="field-label">Roll No. or Enrollment Id</label>
+    <input id="loginId" class="field-input" type="text" placeholder="Enter Roll No. or Enrollment Id">
 
     <div id="errMsg" class="err-msg"></div>
 
-    <button class="login-btn" onclick="checkLogin()">Login</button>
-    <a class="forgot-link" onclick="alert('Enter your Roll No / Email and any password (min 4 characters) to open your calculator.')">Forgot password?</a>
+    <button class="login-btn" onclick="checkLogin()">Continue</button>
   </div>
 
+  <!-- 2. CALCULATOR SCREEN -->
   <div id="calcScreen" class="calc-box hidden">
     <div class="top-bar">
       <span class="user-tag" id="activeUser">ID: Student</span>
-      <button class="logout-btn" onclick="logout()">Logout</button>
+      <button class="logout-btn" onclick="logout()">Change ID</button>
     </div>
 
     <div class="rule-badge">1 Lecture = 2 Classes</div>
@@ -168,29 +161,15 @@
   </div>
 
   <script>
-    let currentRollNo = "";
+    var currentRollNo = "";
 
     function checkLogin() {
-      const id = document.getElementById('loginId').value.trim();
-      const pass = document.getElementById('loginPass').value.trim();
-      const err = document.getElementById('errMsg');
+      var id = document.getElementById('loginId').value.trim();
+      var err = document.getElementById('errMsg');
 
       if (!id) {
-        err.textContent = "Please enter your Email or Enrollment Id";
+        err.textContent = "Please enter your Roll No. or Enrollment Id";
         return;
-      }
-      if (pass.length < 4) {
-        err.textContent = "Password must be at least 4 characters";
-        return;
-      }
-
-      const savedPass = localStorage.getItem('pass_' + id);
-      if (savedPass && savedPass !== pass) {
-        err.textContent = "Wrong password for this Enrollment Id!";
-        return;
-      }
-      if (!savedPass) {
-        localStorage.setItem('pass_' + id, pass);
       }
 
       err.textContent = "";
@@ -200,7 +179,7 @@
       document.getElementById('calcScreen').classList.remove('hidden');
       document.getElementById('activeUser').textContent = "ID: " + id;
 
-      const savedData = JSON.parse(localStorage.getItem('data_' + id) || 'null');
+      var savedData = JSON.parse(localStorage.getItem('data_' + id) || 'null');
       if (savedData) {
         document.getElementById('attended').value = savedData.a;
         document.getElementById('total').value = savedData.t;
@@ -218,49 +197,57 @@
       document.title = "Login | Student Portal";
       document.getElementById('calcScreen').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
-      document.getElementById('loginPass').value = "";
     }
 
     function calc() {
-      const a = Number(document.getElementById('attended').value);
-      const t = Number(document.getElementById('total').value);
-      const targetVal = Number(document.getElementById('target').value);
-      const p = targetVal / 100;
-      const n = Math.max(1, Number(document.getElementById('nLectures').value) || 1);
-      const out = document.getElementById('out');
+      var a = Number(document.getElementById('attended').value);
+      var t = Number(document.getElementById('total').value);
+      var targetVal = Number(document.getElementById('target').value);
+      var p = targetVal / 100;
+      var n = Math.max(1, Number(document.getElementById('nLectures').value) || 1);
+      var out = document.getElementById('out');
 
       if (!t || a < 0 || a > t || p <= 0 || p >= 1) {
-        out.innerHTML = '<div class="res-box down">Sahi numbers daalo (Attended ≤ Total, Target 1–99%).</div>';
+        out.innerHTML = '<div class="res-box down">Sahi numbers daalo (Attended <= Total, Target 1-99%).</div>';
         return;
       }
 
       if (currentRollNo) {
-        localStorage.setItem('data_' + currentRollNo, JSON.stringify({ a, t, target: targetVal }));
+        localStorage.setItem('data_' + currentRollNo, JSON.stringify({ a: a, t: t, target: targetVal }));
       }
 
-      const pct = (a / t) * 100;
-      const classChange = n * 2;
+      var pct = (a / t) * 100;
+      var classChange = n * 2;
 
-      const attendNextPct = ((a + classChange) / (t + classChange)) * 100;
-      const bunkNextPct = (a / (t + classChange)) * 100;
+      var attendNextPct = ((a + classChange) / (t + classChange)) * 100;
+      var bunkNextPct = (a / (t + classChange)) * 100;
 
-      const inc = (attendNextPct - pct).toFixed(2);
-      const dec = (pct - bunkNextPct).toFixed(2);
+      var inc = (attendNextPct - pct).toFixed(2);
+      var dec = (pct - bunkNextPct).toFixed(2);
 
-      const bunkableClasses = Math.max(0, Math.floor((a - p * t) / p));
-      const bunkableLec = Math.floor(bunkableClasses / 2);
+      var bunkableClasses = Math.max(0, Math.floor((a - p * t) / p));
+      var bunkableLec = Math.floor(bunkableClasses / 2);
 
-      const neededClasses = Math.max(0, Math.ceil((p * t - a) / (1 - p)));
-      const neededLec = Math.ceil(neededClasses / 2);
+      var neededClasses = Math.max(0, Math.ceil((p * t - a) / (1 - p)));
+      var neededLec = Math.ceil(neededClasses / 2);
 
-      const statusMsg = pct >= p * 100
-        ? `✅ Safe Bunks: <b>${bunkableLec} lecture${bunkableLec !== 1 ? 's' : ''}</b> (${bunkableClasses} classes)`
-        : `⚠️ Attend next <b>${neededLec} lecture${neededLec !== 1 ? 's' : ''}</b> (${neededClasses} classes) in a row for ${(p * 100).toFixed(0)}%`;
+      var statusMsg = "";
+      if (pct >= p * 100) {
+        statusMsg = "✅ Safe Bunks: <b>" + bunkableLec + " lectures</b> (" + bunkableClasses + " classes)";
+      } else {
+        statusMsg = "⚠️ Attend next <b>" + neededLec + " lectures</b> (" + neededClasses + " classes) in a row for " + (p * 100).toFixed(0) + "%";
+      }
 
-      out.innerHTML = `
-        <div class="res-box">
-          <div>Current Attendance: <b style="font-size:18px;">${pct.toFixed(2)}%</b> (${a}/${t} classes)</div>
-          <div>${statusMsg}</div>
-        </div>
-        <div class="res-box">
-          <div class="up">📈 Attend next ${n} lecture${n > 1 ? 's' : ''} i.e. ${classChange} class: ${attendNextPct.toFixed(2)}% (+${inc}%)</div>
+      out.innerHTML =
+        '<div class="res-box">' +
+          '<div>Current Attendance: <b style="font-size:18px;">' + pct.toFixed(2) + '%</b> (' + a + '/' + t + ' classes)</div>' +
+          '<div>' + statusMsg + '</div>' +
+        '</div>' +
+        '<div class="res-box">' +
+          '<div class="up">📈 Attend next ' + n + ' lecture i.e. ' + classChange + ' class: ' + attendNextPct.toFixed(2) + '% (+' + inc + '%)</div>' +
+          '<div class="down">📉 Bunk next ' + n + ' lecture i.e. ' + classChange + ' class: ' + bunkNextPct.toFixed(2) + '% (-' + dec + '%)</div>' +
+        '</div>';
+    }
+  </script>
+</body>
+</html>
