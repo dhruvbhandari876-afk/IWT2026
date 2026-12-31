@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Attendance Calculator (1 Class = 2 Lectures)</title>
+  <title>Attendance Calculator (1 Lecture = 2 Classes)</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 430px; margin: 24px auto; padding: 0 14px; background: #f1f5f9; color: #0f172a; }
     .card { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
@@ -17,25 +17,24 @@
     .big { font-size: 22px; font-weight: 800; color: #0f172a; }
     .up { color: #15803d; font-weight: 700; }
     .down { color: #b91c1c; font-weight: 700; }
-    .sim { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
   </style>
 </head>
 <body>
   <div class="card">
     <h2>College Attendance Calculator</h2>
-    <div class="badge">1 Class = 2 Lectures</div>
+    <div class="badge">1 Lecture = 2 Classes</div>
 
-    <label>Lectures Attended (Present)</label>
+    <label>Classes Attended (Present)</label>
     <input id="attended" type="number" value="70" min="0" oninput="calc()">
     
-    <label>Total Lectures Held</label>
+    <label>Total Classes Held</label>
     <input id="total" type="number" value="100" min="1" oninput="calc()">
     
     <label>Target Percentage (%)</label>
     <input id="target" type="number" value="75" min="1" max="99" oninput="calc()">
 
-    <label>Check for Next "N" Classes (1 Class = 2 Lectures)</label>
-    <input id="nClasses" type="number" value="1" min="1" oninput="calc()">
+    <label>Check for Next "N" Lectures (1 Lecture = 2 Classes)</label>
+    <input id="nLectures" type="number" value="1" min="1" oninput="calc()">
     
     <button onclick="calc()">Upload & Calculate</button>
     <div id="out"></div>
@@ -46,7 +45,7 @@
       const a = Number(document.getElementById('attended').value);
       const t = Number(document.getElementById('total').value);
       const p = Number(document.getElementById('target').value) / 100;
-      const n = Math.max(1, Number(document.getElementById('nClasses').value) || 1);
+      const n = Math.max(1, Number(document.getElementById('nLectures').value) || 1);
       const out = document.getElementById('out');
 
       if (!t || a < 0 || a > t || p <= 0 || p >= 1) {
@@ -55,32 +54,32 @@
       }
 
       const pct = (a / t) * 100;
-      const lecChange = n * 2; // 1 class = 2 lectures
+      const classChange = n * 2; // 1 lecture = 2 classes
 
-      const attendNextPct = ((a + lecChange) / (t + lecChange)) * 100;
-      const bunkNextPct = (a / (t + lecChange)) * 100;
+      const attendNextPct = ((a + classChange) / (t + classChange)) * 100;
+      const bunkNextPct = (a / (t + classChange)) * 100;
 
       const inc = (attendNextPct - pct).toFixed(2);
       const dec = (pct - bunkNextPct).toFixed(2);
 
-      const bunkableLec = Math.max(0, Math.floor((a - p * t) / p));
-      const bunkableClasses = Math.floor(bunkableLec / 2);
+      const bunkableClasses = Math.max(0, Math.floor((a - p * t) / p));
+      const bunkableLec = Math.floor(bunkableClasses / 2);
 
-      const neededLec = Math.max(0, Math.ceil((p * t - a) / (1 - p)));
-      const neededClasses = Math.ceil(neededLec / 2);
+      const neededClasses = Math.max(0, Math.ceil((p * t - a) / (1 - p)));
+      const neededLec = Math.ceil(neededClasses / 2);
 
       const statusMsg = pct >= p * 100
-        ? `✅ Safe Bunks: <b>${bunkableClasses} classes</b> (${bunkableLec} lectures)`
-        : `⚠️ Need: <b>${neededClasses} classes</b> (${neededLec} lectures) in a row for ${(p * 100).toFixed(0)}%`;
+        ? `✅ Safe Bunks: <b>${bunkableLec} lecture${bunkableLec !== 1 ? 's' : ''}</b> (${bunkableClasses} classes)`
+        : `⚠️ Attend next <b>${neededLec} lecture${neededLec !== 1 ? 's' : ''}</b> (${neededClasses} classes) in a row for ${(p * 100).toFixed(0)}%`;
 
       out.innerHTML = `
         <div class="box">
-          <div>Current Attendance: <span class="big">${pct.toFixed(2)}%</span> (${a}/${t} lec)</div>
+          <div>Current Attendance: <span class="big">${pct.toFixed(2)}%</span> (${a}/${t} classes)</div>
           <div>${statusMsg}</div>
         </div>
         <div class="box">
-          <div class="up">📈 Attend next ${n} class${n > 1 ? 'es' : ''} (+${lecChange} lec): ${attendNextPct.toFixed(2)}% (+${inc}%)</div>
-          <div class="down">📉 Bunk next ${n} class${n > 1 ? 'es' : ''} (-${lecChange} lec): ${bunkNextPct.toFixed(2)}% (-${dec}%)</div>
+          <div class="up">📈 Attend next ${n} lecture${n > 1 ? 's' : ''} i.e. ${classChange} class: ${attendNextPct.toFixed(2)}% (+${inc}%)</div>
+          <div class="down">📉 Bunk next ${n} lecture${n > 1 ? 's' : ''} i.e. ${classChange} class: ${bunkNextPct.toFixed(2)}% (-${dec}%)</div>
         </div>
       `;
     }
