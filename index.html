@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Attendance Calculator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 400px; margin: 40px auto; padding: 0 16px; }
+    input, button { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; font-size: 16px; }
+    button { background: #1a73e8; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    #out { font-weight: 600; margin-top: 16px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h2>Attendance Calculator</h2>
+  <input id="attended" type="number" placeholder="Classes Attended" min="0">
+  <input id="total" type="number" placeholder="Total Classes Held" min="1">
+  <input id="target" type="number" value="75" placeholder="Target %" min="1" max="100">
+  <button onclick="calc()">Calculate</button>
+  <p id="out"></p>
+
+  <script>
+    function calc() {
+      const a = Number(document.getElementById('attended').value);
+      const t = Number(document.getElementById('total').value);
+      const p = Number(document.getElementById('target').value) / 100;
+      const out = document.getElementById('out');
+
+      if (!t || a < 0 || a > t || p <= 0 || p >= 1) {
+        out.textContent = 'Enter valid numbers (Attended ≤ Total, Target 1–99%).';
+        return;
+      }
+
+      const pct = (a / t) * 100;
+      const bunkable = Math.max(0, Math.floor((a - p * t) / p));
+      const needed = Math.max(0, Math.ceil((p * t - a) / (1 - p)));
+
+      out.innerHTML = `Current: ${pct.toFixed(2)}%<br>` +
+        (pct >= p * 100
+          ? `Safe bunks left: ${bunkable}`
+          : `Attend next ${needed} classes in a row to hit ${(p * 100).toFixed(0)}%`);
+    }
+  </script>
+</body>
+</html>
