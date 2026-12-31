@@ -59,7 +59,7 @@
     .field-input:focus { border-color: #d90416; }
 
     .login-btn {
-      display: block; width: 150px; margin: 24px auto 6px auto; padding: 10px 0;
+      display: block; width: 140px; margin: 24px auto 6px auto; padding: 10px 0;
       background-color: #d90416; color: #ffffff; border: none; border-radius: 4px;
       font-size: 14px; font-weight: bold; cursor: pointer;
     }
@@ -105,6 +105,7 @@
       background-color: #d90416; color: #ffffff; border: none;
       border-radius: 5px; font-size: 14px; font-weight: bold; cursor: pointer;
     }
+    .calc-btn:hover { background-color: #b80312; }
     .res-box {
       background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px;
       border-radius: 6px; margin-top: 12px; font-size: 13.5px; line-height: 1.6;
@@ -115,7 +116,7 @@
 </head>
 <body>
 
-  <!-- 1. ROLL NO / ENROLLMENT ID SCREEN -->
+  <!-- 1. ONLY ROLL NO. / ENROLLMENT ID SCREEN -->
   <div id="loginScreen" class="login-box">
     <div class="logo-row">
       <div class="logo-text">
@@ -127,15 +128,15 @@
 
     <div class="title-text">Log into your account</div>
 
-    <label class="field-label">Roll No. or Enrollment Id</label>
-    <input id="loginId" class="field-input" type="text" placeholder="Enter Roll No. or Enrollment Id">
+    <label class="field-label">Roll No. / Enrollment Id</label>
+    <input id="loginId" class="field-input" type="text" autocomplete="off" placeholder="Enter Roll No. / Enrollment Id">
 
     <div id="errMsg" class="err-msg"></div>
 
-    <button class="login-btn" onclick="checkLogin()">Continue</button>
+    <button class="login-btn" onclick="checkLogin()">Login</button>
   </div>
 
-  <!-- 2. CALCULATOR SCREEN -->
+  <!-- 2. CALCULATOR SCREEN (CLEAN UNTIL UPLOAD & CALCULATE IS CLICKED) -->
   <div id="calcScreen" class="calc-box hidden">
     <div class="top-bar">
       <span class="user-tag" id="activeUser">ID: Student</span>
@@ -145,16 +146,16 @@
     <div class="rule-badge">1 Lecture = 2 Classes</div>
 
     <label class="calc-label">Classes Attended (Present)</label>
-    <input id="attended" class="calc-input" type="number" value="70" min="0" oninput="calc()">
+    <input id="attended" class="calc-input" type="number" placeholder="e.g. 70" min="0">
 
     <label class="calc-label">Total Classes Held</label>
-    <input id="total" class="calc-input" type="number" value="100" min="1" oninput="calc()">
+    <input id="total" class="calc-input" type="number" placeholder="e.g. 100" min="1">
 
     <label class="calc-label">Target Percentage (%)</label>
-    <input id="target" class="calc-input" type="number" value="75" min="1" max="99" oninput="calc()">
+    <input id="target" class="calc-input" type="number" value="75" min="1" max="99">
 
     <label class="calc-label">Check for Next "N" Lectures (1 Lecture = 2 Classes)</label>
-    <input id="nLectures" class="calc-input" type="number" value="1" min="1" oninput="calc()">
+    <input id="nLectures" class="calc-input" type="number" value="1" min="1">
 
     <button class="calc-btn" onclick="calc()">Upload & Calculate</button>
     <div id="out"></div>
@@ -168,7 +169,7 @@
       var err = document.getElementById('errMsg');
 
       if (!id) {
-        err.textContent = "Please enter your Roll No. or Enrollment Id";
+        err.textContent = "Please enter your Roll No. / Enrollment Id";
         return;
       }
 
@@ -179,35 +180,40 @@
       document.getElementById('calcScreen').classList.remove('hidden');
       document.getElementById('activeUser').textContent = "ID: " + id;
 
+      // Clear previous output so nothing shows until button is clicked
+      document.getElementById('out').innerHTML = "";
+
       var savedData = JSON.parse(localStorage.getItem('data_' + id) || 'null');
       if (savedData) {
         document.getElementById('attended').value = savedData.a;
         document.getElementById('total').value = savedData.t;
         document.getElementById('target').value = savedData.target;
       } else {
-        document.getElementById('attended').value = 70;
-        document.getElementById('total').value = 100;
+        document.getElementById('attended').value = "";
+        document.getElementById('total').value = "";
         document.getElementById('target').value = 75;
       }
-      calc();
     }
 
     function logout() {
       currentRollNo = "";
       document.title = "Login | Student Portal";
+      document.getElementById('out').innerHTML = "";
       document.getElementById('calcScreen').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
     }
 
     function calc() {
-      var a = Number(document.getElementById('attended').value);
-      var t = Number(document.getElementById('total').value);
+      var aVal = document.getElementById('attended').value.trim();
+      var tVal = document.getElementById('total').value.trim();
+      var a = Number(aVal);
+      var t = Number(tVal);
       var targetVal = Number(document.getElementById('target').value);
       var p = targetVal / 100;
       var n = Math.max(1, Number(document.getElementById('nLectures').value) || 1);
       var out = document.getElementById('out');
 
-      if (!t || a < 0 || a > t || p <= 0 || p >= 1) {
+      if (aVal === "" || tVal === "" || !t || a < 0 || a > t || p <= 0 || p >= 1) {
         out.innerHTML = '<div class="res-box down">Sahi numbers daalo (Attended <= Total, Target 1-99%).</div>';
         return;
       }
