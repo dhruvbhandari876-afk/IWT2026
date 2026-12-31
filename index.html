@@ -13,11 +13,10 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      /* Different background color (soft cool blue-teal) */
       background-color: #e6eef8;
     }
 
-    /* Exact Screenshot Card Style */
+    /* Screenshot-Style Login Card */
     .login-box {
       background: #ffffff;
       width: 100%;
@@ -235,13 +234,13 @@
     <div id="errMsg" class="err-msg"></div>
 
     <button class="login-btn" onclick="checkLogin()">Login</button>
-    <a class="forgot-link" onclick="alert('ID: 2410991001 | Password: 12345')">Forgot password?</a>
+    <a class="forgot-link" onclick="alert('Enter your Roll No / Email and set any password (min 4 characters) to open your calculator.')">Forgot password?</a>
   </div>
 
   <!-- 2. CALCULATOR SCREEN -->
   <div id="calcScreen" class="calc-box hidden">
     <div class="top-bar">
-      <span class="user-tag" id="activeUser">ID: 2410991001</span>
+      <span class="user-tag" id="activeUser">ID: Student</span>
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
 
@@ -264,35 +263,55 @@
   </div>
 
   <script>
-    // Clear any old saved session so login ALWAYS appears first
-    localStorage.removeItem('logged_in_user');
-    localStorage.removeItem('student_portal_id');
-
-    // Yahan apne ID aur Password set karo:
-    const USERS = {
-      "2410991001": "12345",
-      "student@college.edu": "12345"
-    };
+    let currentRollNo = "";
 
     function checkLogin() {
       const id = document.getElementById('loginId').value.trim();
       const pass = document.getElementById('loginPass').value.trim();
       const err = document.getElementById('errMsg');
 
-      if (!USERS[id] || USERS[id] !== pass) {
-        err.textContent = "Invalid Email/Enrollment Id or Password";
+      if (!id) {
+        err.textContent = "Please enter your Email or Enrollment Id";
+        return;
+      }
+      if (pass.length < 4) {
+        err.textContent = "Password must be at least 4 characters";
         return;
       }
 
+      // Check if this Roll No already created a password on this device
+      const savedPass = localStorage.getItem('pass_' + id);
+      if (savedPass && savedPass !== pass) {
+        err.textContent = "Wrong password for this Enrollment Id!";
+        return;
+      }
+      if (!savedPass) {
+        localStorage.setItem('pass_' + id, pass);
+      }
+
       err.textContent = "";
+      currentRollNo = id;
       document.title = "Attendance Calculator";
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('calcScreen').classList.remove('hidden');
       document.getElementById('activeUser').textContent = "ID: " + id;
+
+      // Load saved attendance numbers for this student
+      const savedData = JSON.parse(localStorage.getItem('data_' + id) || 'null');
+      if (savedData) {
+        document.getElementById('attended').value = savedData.a;
+        document.getElementById('total').value = savedData.t;
+        document.getElementById('target').value = savedData.target;
+      } else {
+        document.getElementById('attended').value = 70;
+        document.getElementById('total').value = 100;
+        document.getElementById('target').value = 75;
+      }
       calc();
     }
 
     function logout() {
+      currentRollNo = "";
       document.title = "Login | Student Portal";
       document.getElementById('calcScreen').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
@@ -302,13 +321,18 @@
     function calc() {
       const a = Number(document.getElementById('attended').value);
       const t = Number(document.getElementById('total').value);
-      const p = Number(document.getElementById('target').value) / 100;
+      const targetVal = Number(document.getElementById('target').value);
+      const p = targetVal / 100;
       const n = Math.max(1, Number(document.getElementById('nLectures').value) || 1);
       const out = document.getElementById('out');
 
       if (!t || a < 0 || a > t || p <= 0 || p >= 1) {
         out.innerHTML = '<div class="res-box down">Sahi numbers daalo (Attended ≤ Total, Target 1–99%).</div>';
         return;
+      }
+
+      if (currentRollNo) {
+        localStorage.setItem('data_' + currentRollNo, JSON.stringify({ a, t, target: targetVal }));
       }
 
       const pct = (a / t) * 100;
@@ -324,23 +348,3 @@
       const bunkableLec = Math.floor(bunkableClasses / 2);
 
       const neededClasses = Math.max(0, Math.ceil((p * t - a) / (1 - p)));
-      const neededLec = Math.ceil(neededClasses / 2);
-
-      const statusMsg = pct >= p * 100
-        ? `✅ Safe Bunks: <b>${bunkableLec} lecture${bunkableLec !== 1 ? 's' : ''}</b> (${bunkableClasses} classes)`
-        : `⚠️ Attend next <b>${neededLec} lecture${neededLec !== 1 ? 's' : ''}</b> (${neededClasses} classes) in a row for ${(p * 100).toFixed(0)}%`;
-
-      out.innerHTML = `
-        <div class="res-box">
-          <div>Current Attendance: <b style="font-size:18px;">${pct.toFixed(2)}%</b> (${a}/${t} classes)</div>
-          <div>${statusMsg}</div>
-        </div>
-        <div class="res-box">
-          <div class="up">📈 Attend next ${n} lecture${n > 1 ? 's' : ''} i.e. ${classChange} class: ${attendNextPct.toFixed(2)}% (+${inc}%)</div>
-          <div class="down">📉 Bunk next ${n} lecture${n > 1 ? 's' : ''} i.e. ${classChange} class: ${bunkNextPct.toFixed(2)}% (-${dec}%)</div>
-        </div>
-      `;
-    }
-  </script>
-</body>
-</html>
